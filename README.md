@@ -8,10 +8,6 @@
 
 Welcome to the **Next.js 16 Starter** repository! This starter template is built with Next.js 16, React 19, TypeScript 5, Tailwind CSS 3, Shadcn UI and comes packed with several powerful tools and configurations to accelerate your project setup and streamline development workflows using VS Code.
 
-![Next.js 16 Starter Shadcn](public/images/screenshot1.png)
-
-![Next.js 16 Starter Shadcn](public/images/screenshot2.png)
-
 ## 🚀 What's Included
 
 - **Next.js 16**
