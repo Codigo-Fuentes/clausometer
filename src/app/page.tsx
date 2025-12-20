@@ -20,7 +20,7 @@ export default function Page() {
     };
 
     useEffect(() => {
-        if (currentLevel === 10) {
+        if (currentLevel >= 10) {
             setShowLevel10Video(true);
         }
     }, [currentLevel]);
@@ -52,7 +52,7 @@ export default function Page() {
             <LevelUpAnimation trigger={levelUpTrigger} />
             <Level10Video
                 isVisible={showLevel10Video}
-                onClose={() => setShowLevel10Video(false)}
+                onClose={() => {}}
             />
         </main>
     );
