@@ -13,9 +13,13 @@ import { Progress } from '@/registry/new-york-v4/ui/progress';
 
 interface SpiritMeterProps {
     onLevelUp?: (newLevel: number) => void;
+    optimisticIncrement?: number;
 }
 
-export function SpiritMeter({ onLevelUp }: SpiritMeterProps) {
+export function SpiritMeter({
+    onLevelUp,
+    optimisticIncrement = 0
+}: SpiritMeterProps) {
     const [count, setCount] = useState<number>(0);
     const [level, setLevel] = useState<number>(0);
     const previousCountRef = useRef<number>(0);
@@ -74,6 +78,27 @@ export function SpiritMeter({ onLevelUp }: SpiritMeterProps) {
             supabase.removeChannel(channel);
         };
     }, [onLevelUp]);
+
+    // Handle optimistic updates - immediately increment when button is clicked
+    useEffect(() => {
+        if (optimisticIncrement > 0) {
+            setCount((prevCount) => {
+                const newCount = prevCount + 1;
+                const newLevel = calculateLevel(newCount);
+                const oldLevel = calculateLevel(prevCount);
+
+                setLevel(newLevel);
+
+                // Check for level up
+                if (newLevel > oldLevel && onLevelUp) {
+                    onLevelUp(newLevel);
+                }
+
+                return newCount;
+            });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [optimisticIncrement]);
 
     const progressPercentage = getProgressPercentage(count);
     const pointsToNextLevel =

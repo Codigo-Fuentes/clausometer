@@ -8,9 +8,14 @@ import { SpiritMeter } from '@/components/clausometer/spirit-meter';
 
 export default function Page() {
     const [levelUpTrigger, setLevelUpTrigger] = useState(0);
+    const [optimisticIncrement, setOptimisticIncrement] = useState(0);
 
     const handleLevelUp = (newLevel: number) => {
         setLevelUpTrigger((prev) => prev + 1);
+    };
+
+    const handleOptimisticClick = () => {
+        setOptimisticIncrement((prev) => prev + 1);
     };
 
     return (
@@ -25,9 +30,12 @@ export default function Page() {
                 </p>
             </div>
 
-            <SpiritMeter onLevelUp={handleLevelUp} />
+            <SpiritMeter
+                onLevelUp={handleLevelUp}
+                optimisticIncrement={optimisticIncrement}
+            />
 
-            <ClickButton />
+            <ClickButton onOptimisticUpdate={handleOptimisticClick} />
 
             <LevelUpAnimation trigger={levelUpTrigger} />
         </main>
