@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { ClickButton } from '@/components/clausometer/click-button';
 import { Level10Video } from '@/components/clausometer/level-10-video';
@@ -17,11 +17,13 @@ export default function Page() {
         setCurrentLevel(newLevel);
         setLevelUpTrigger((prev) => prev + 1);
 
-        // Show video at level 10
-        if (newLevel === 10) {
+    };
+
+    useEffect(() => {
+        if (currentLevel === 10) {
             setShowLevel10Video(true);
         }
-    };
+    }, [currentLevel]);
 
     const handleOptimisticClick = () => {
         setOptimisticIncrement((prev) => prev + 1);
