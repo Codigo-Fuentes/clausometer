@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
     calculateLevel,
+    getLevelEmoji,
     getProgressPercentage,
     hasLeveledUp
 } from '@/lib/spirit-utils';
@@ -14,11 +15,13 @@ import { Progress } from '@/registry/new-york-v4/ui/progress';
 interface SpiritMeterProps {
     onLevelUp?: (newLevel: number) => void;
     optimisticIncrement?: number;
+    onLevelChange?: (level: number) => void;
 }
 
 export function SpiritMeter({
     onLevelUp,
-    optimisticIncrement = 0
+    optimisticIncrement = 0,
+    onLevelChange
 }: SpiritMeterProps) {
     const [count, setCount] = useState<number>(0);
     const [level, setLevel] = useState<number>(0);
@@ -41,6 +44,10 @@ export function SpiritMeter({
                 setCount(initialCount);
                 setLevel(initialLevel);
                 previousCountRef.current = initialCount;
+                // Notify parent of initial level
+                if (onLevelChange) {
+                    setTimeout(() => onLevelChange(initialLevel), 0);
+                }
             }
         };
 
@@ -66,6 +73,11 @@ export function SpiritMeter({
                     setLevel(newLevel);
                     previousCountRef.current = newCount;
 
+                    // Notify parent of level change (deferred to avoid render warning)
+                    if (onLevelChange) {
+                        setTimeout(() => onLevelChange(newLevel), 0);
+                    }
+
                     // Check for level up
                     if (hasLeveledUp(oldCount, newCount) && onLevelUp) {
                         onLevelUp(newLevel);
@@ -77,7 +89,7 @@ export function SpiritMeter({
         return () => {
             supabase.removeChannel(channel);
         };
-    }, [onLevelUp]);
+    }, [onLevelUp, onLevelChange]);
 
     // Handle optimistic updates - immediately increment when button is clicked
     useEffect(() => {
@@ -88,6 +100,11 @@ export function SpiritMeter({
                 const oldLevel = calculateLevel(prevCount);
 
                 setLevel(newLevel);
+
+                // Notify parent of level change (deferred to avoid render warning)
+                if (onLevelChange) {
+                    setTimeout(() => onLevelChange(newLevel), 0);
+                }
 
                 // Check for level up
                 if (newLevel > oldLevel && onLevelUp) {
@@ -108,8 +125,12 @@ export function SpiritMeter({
         <div className='flex flex-col items-center gap-6 w-full max-w-2xl'>
             <div className='text-center'>
                 <h2 className='text-4xl font-bold mb-2'>Christmas Spirit Level</h2>
-                <div className='text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-green-600 to-red-600'>
-                    {level}
+                <div className='flex items-center justify-center gap-4'>
+                    <span className='text-8xl'>{getLevelEmoji(level)}</span>
+                    <div className='text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-700 via-white to-red-700'>
+                        {level}
+                    </div>
+                    <span className='text-8xl'>{getLevelEmoji(level)}</span>
                 </div>
                 <p className='text-xl text-muted-foreground mt-2'>
                     {count.toLocaleString()} / 10,000 spirit points

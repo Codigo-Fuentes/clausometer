@@ -1,31 +1,26 @@
-import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+
+import { createServerClient } from '@supabase/ssr';
 
 export async function createClient() {
     const cookieStore = await cookies();
 
-    return createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: {
-                getAll() {
-                    return cookieStore.getAll();
-                },
-                setAll(cookiesToSet) {
-                    try {
-                        cookiesToSet.forEach(({ name, value, options }) =>
-                            cookieStore.set(name, value, options)
-                        );
-                    } catch {
-                        // The `setAll` method was called from a Server Component.
-                        // This can be ignored if you have middleware refreshing
-                        // user sessions.
-                    }
+    return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+        cookies: {
+            getAll() {
+                return cookieStore.getAll();
+            },
+            setAll(cookiesToSet) {
+                try {
+                    cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+                } catch {
+                    // The `setAll` method was called from a Server Component.
+                    // This can be ignored if you have middleware refreshing
+                    // user sessions.
                 }
             }
         }
-    );
+    });
 }
 
 export interface SpiritMeterRow {
@@ -44,11 +39,7 @@ export interface IncrementResult {
  */
 export async function getSpiritCount(): Promise<number> {
     const supabase = await createClient();
-    const { data, error } = await supabase
-        .from('spirit_meter')
-        .select('count')
-        .eq('id', 1)
-        .single();
+    const { data, error } = await supabase.from('spirit_meter').select('count').eq('id', 1).single();
 
     if (error) {
         throw new Error(`Failed to get spirit count: ${error.message}`);
@@ -74,4 +65,3 @@ export async function incrementSpiritCount(): Promise<IncrementResult> {
 
     return data[0] as IncrementResult;
 }
-

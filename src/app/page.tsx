@@ -3,15 +3,24 @@
 import { useState } from 'react';
 
 import { ClickButton } from '@/components/clausometer/click-button';
+import { Level10Video } from '@/components/clausometer/level-10-video';
 import { LevelUpAnimation } from '@/components/clausometer/level-up-animation';
 import { SpiritMeter } from '@/components/clausometer/spirit-meter';
 
 export default function Page() {
     const [levelUpTrigger, setLevelUpTrigger] = useState(0);
     const [optimisticIncrement, setOptimisticIncrement] = useState(0);
+    const [currentLevel, setCurrentLevel] = useState(0);
+    const [showLevel10Video, setShowLevel10Video] = useState(false);
 
     const handleLevelUp = (newLevel: number) => {
+        setCurrentLevel(newLevel);
         setLevelUpTrigger((prev) => prev + 1);
+
+        // Show video at level 10
+        if (newLevel === 10) {
+            setShowLevel10Video(true);
+        }
     };
 
     const handleOptimisticClick = () => {
@@ -21,7 +30,7 @@ export default function Page() {
     return (
         <main className='flex min-h-screen flex-col items-center justify-center gap-12 p-8'>
             <div className='flex flex-col items-center gap-4'>
-                <h1 className='text-6xl font-bold text-center bg-gradient-to-r from-red-600 via-green-600 to-red-600 text-transparent bg-clip-text'>
+                <h1 className='text-6xl font-bold text-center bg-gradient-to-r from-red-700 via-white to-red-700 text-transparent bg-clip-text'>
                     🎅 Clausometer 🎄
                 </h1>
                 <p className='text-xl text-muted-foreground text-center max-w-md'>
@@ -33,11 +42,16 @@ export default function Page() {
             <SpiritMeter
                 onLevelUp={handleLevelUp}
                 optimisticIncrement={optimisticIncrement}
+                onLevelChange={setCurrentLevel}
             />
 
             <ClickButton onOptimisticUpdate={handleOptimisticClick} />
 
             <LevelUpAnimation trigger={levelUpTrigger} />
+            <Level10Video
+                isVisible={showLevel10Video}
+                onClose={() => setShowLevel10Video(false)}
+            />
         </main>
     );
 }
